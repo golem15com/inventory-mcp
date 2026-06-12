@@ -1,0 +1,30 @@
+{
+  "name": "inventory-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for the Inventory (whereiput.it) token API — search, CRUD, and AI photo-assist from any MCP client",
+  "type": "module",
+  "main": "dist/http.js",
+  "bin": {
+    "inventory-mcp": "dist/http.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/http.js",
+    "start:stdio": "node dist/stdio.js",
+    "dev": "tsx src/http.ts",
+    "dev:stdio": "tsx src/stdio.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "express": "^5.1.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}
