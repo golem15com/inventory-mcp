@@ -1,7 +1,7 @@
 export const INSTALL_SCRIPT = `#!/usr/bin/env bash
 set -euo pipefail
 
-MCP_URL="https://mcp.jakubzych.com/mcp"
+MCP_URL="https://mcp.whereiput.it/mcp"
 SERVER_NAME="inventory"
 CODEX_TOKEN_ENV_VAR="INVENTORY_TOKEN"
 

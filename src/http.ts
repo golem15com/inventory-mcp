@@ -33,10 +33,10 @@ app.get('/', (req, res) => {
 <body style="font-family:monospace;max-width:600px;margin:40px auto;padding:0 20px">
 <h1>Inventory MCP Server</h1>
 <p>Install with:</p>
-<pre style="background:#f5f5f5;padding:12px;border-radius:6px">curl -fsSL https://mcp.jakubzych.com | bash</pre>
+<pre style="background:#f5f5f5;padding:12px;border-radius:6px">curl -fsSL https://mcp.whereiput.it | bash</pre>
 <p>The installer supports Claude Code and Codex.</p>
 <p>Or with token:</p>
-<pre style="background:#f5f5f5;padding:12px;border-radius:6px">curl -fsSL https://mcp.jakubzych.com | bash -s -- inv_YOUR_TOKEN</pre>
+<pre style="background:#f5f5f5;padding:12px;border-radius:6px">curl -fsSL https://mcp.whereiput.it | bash -s -- inv_YOUR_TOKEN</pre>
 <p><a href="https://whereiput.it/settings?tab=integrations">Get your API token</a></p>
 </body></html>`);
     return;

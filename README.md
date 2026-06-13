@@ -22,13 +22,13 @@ Tool visibility is gated by the token's scopes: a `read`-only token never sees w
 Interactive (prompts for token + client):
 
 ```bash
-curl -fsSL https://mcp.jakubzych.com | bash
+curl -fsSL https://mcp.whereiput.it | bash
 ```
 
 Non-interactive, Codex:
 
 ```bash
-curl -fsSL https://mcp.jakubzych.com | bash -s -- inv_your_token_here codex
+curl -fsSL https://mcp.whereiput.it | bash -s -- inv_your_token_here codex
 ```
 
 The installer gates on the `inv_` prefix, configures Claude Code (`claude mcp add`) and/or Codex (`codex mcp add` + an idempotent managed-block shell export), and never embeds the token in a URL.
@@ -38,14 +38,14 @@ The installer gates on the `inv_` prefix, configures Claude Code (`claude mcp ad
 ### Claude Code (remote HTTP)
 
 ```bash
-claude mcp add inventory --transport http https://mcp.jakubzych.com/mcp -H "Authorization: Bearer inv_…"
+claude mcp add inventory --transport http https://mcp.whereiput.it/mcp -H "Authorization: Bearer inv_…"
 ```
 
 ### Codex (`~/.codex/config.toml`)
 
 ```toml
 [mcp_servers.inventory]
-url = "https://mcp.jakubzych.com/mcp"
+url = "https://mcp.whereiput.it/mcp"
 bearer_token_env_var = "INVENTORY_TOKEN"
 ```
 
@@ -75,18 +75,19 @@ export INVENTORY_TOKEN="inv_your_token_here"   # fish: set -gx INVENTORY_TOKEN i
 ### Generic HTTP client
 
 ```json
-{ "type": "http", "url": "https://mcp.jakubzych.com/mcp", "headers": { "Authorization": "Bearer inv_…" } }
+{ "type": "http", "url": "https://mcp.whereiput.it/mcp", "headers": { "Authorization": "Bearer inv_…" } }
 ```
 
 ## Environment variables
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `INVENTORY_API_URL` | `https://whereiput.it` | Inventory API base URL (the production app domain) |
+| `INVENTORY_API_URL` | `https://whereiput.it` | Inventory token API base URL. **Deploy override: `https://api.whereiput.it`** — the `/api/v1/inventory/*` routes are served by the Laravel backend on `api.`, not the SPA host. |
 | `INVENTORY_API_TOKEN` | — | The `inv_` bearer (stdio only; HTTP takes it per-request) |
-| `INVENTORY_MCP_PORT` | `3100` | HTTP transport listen port |
+| `INVENTORY_MCP_PORT` | `3100` | HTTP transport listen port (the `mcp.whereiput.it` deploy uses `3119`) |
 
-`INVENTORY_API_URL` defaults to `https://whereiput.it` (the production app domain per PROJECT.md) and is env-overridable.
+`INVENTORY_API_URL` defaults to `https://whereiput.it`, but the production `mcp.whereiput.it` deploy
+overrides it to `https://api.whereiput.it` (the host that actually serves `/api/v1/inventory/*`).
 
 ## Tools
 
@@ -110,12 +111,12 @@ A user-invoked `catalog_from_photo` prompt walks the recognize → review → sa
 
 ## Remote deploy (the heavier infra lift)
 
-The remote Streamable HTTP transport (`mcp.jakubzych.com`) is an operator task, not automatable from this repo:
+The remote Streamable HTTP transport (`mcp.whereiput.it`) is an operator task, not automatable from this repo:
 
-1. Run `node dist/http.js` continuously under a process manager (pm2 or systemd).
-2. TLS-terminate + reverse-proxy `mcp.jakubzych.com` → the Node process (the SDK speaks plain HTTP; HTTPS is the front).
-3. Add a DNS A/AAAA record for `mcp.jakubzych.com`.
-4. Set `INVENTORY_API_URL` to the production Inventory API (`https://whereiput.it`).
+1. Run `node dist/http.js` continuously under a process manager (this box uses supervisor: `whereiput-mcp`, port `3119`).
+2. TLS-terminate + reverse-proxy `mcp.whereiput.it` → the Node process (the SDK speaks plain HTTP; HTTPS is the front).
+3. Add a DNS A/AAAA record for `mcp.whereiput.it`.
+4. Set `INVENTORY_API_URL` to the Inventory token API host (`https://api.whereiput.it`).
 
 Sessions are tracked in an in-memory `Map` (single instance is adequate for v1; a multi-instance deploy would need sticky sessions).
 
