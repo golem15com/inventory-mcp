@@ -1,0 +1,11 @@
+# Keep the build context lean — only package*.json, tsconfig.json and src/ are
+# needed; everything below is regenerated inside the image or irrelevant.
+node_modules
+dist
+.git
+.gitignore
+*.spec.ts
+install.sh
+README.md
+Dockerfile
+.dockerignore
