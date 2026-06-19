@@ -8,7 +8,7 @@
     "inventory-mcp": "dist/http.js"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && node dist/gen-install.js",
     "start": "node dist/http.js",
     "start:stdio": "node dist/stdio.js",
     "dev": "tsx src/http.ts",
