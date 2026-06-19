@@ -9,7 +9,7 @@
  * The embedded URLs are CLEARLY-PLACEHOLDER tokens, not a hosted default: the
  * installer prompts for the real token, client target, and Inventory API URL
  * at run time and the MCP endpoint host is supplied by the self-hoster. No
- * `mcp.whereiput.it` / `api.whereiput.it` literal is embedded (D-07).
+ * hosted endpoint literal is embedded (D-07).
  */
 
 import { writeFileSync } from 'node:fs';

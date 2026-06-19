@@ -5,10 +5,21 @@ import express from 'express';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { InventoryClient } from './client.js';
 import { createServer } from './server.js';
-import { INSTALL_SCRIPT } from './install.js';
+import { renderInstallScript } from './install.js';
+import { requireApiUrl, port, deriveBaseUrl } from './config.js';
 
-const API_URL = process.env.INVENTORY_API_URL || 'https://whereiput.it';
-const PORT = parseInt(process.env.INVENTORY_MCP_PORT || '3100', 10);
+// Resolve the fail-fast API URL LAZILY (memoized) rather than at module import:
+// importing this module to unit-test `extractToken` must NOT trigger the D-03
+// process.exit(1) when INVENTORY_API_URL is unset. The first real /mcp request
+// (or `getApiUrl()` at boot below) still fails fast for an operator who forgot
+// to set it.
+let _apiUrl: string | undefined;
+function getApiUrl(): string {
+  if (_apiUrl === undefined) {
+    _apiUrl = requireApiUrl();
+  }
+  return _apiUrl;
+}
 
 // Track active sessions (in-memory; single-instance — see README remote deploy).
 const sessions = new Map<
@@ -24,24 +35,34 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok', version: '1.0.0', sessions: sessions.size });
 });
 
-// Install script (curl|bash) / browser landing page
+// Install script (curl|bash) / browser landing page.
+// Every advertised URL is derived from the REQUEST host (D-02) — never a
+// hardcoded hosted endpoint. `deriveBaseUrl` host-encodes the value
+// (T-18-host-reflect, config.ts) so it is safe to interpolate into both the
+// served HTML and the served bash; we never re-touch raw req.headers.host.
 app.get('/', (req, res) => {
   const ua = req.headers['user-agent'] || '';
+  const base = deriveBaseUrl(req);
   if (ua.includes('Mozilla') && !ua.includes('curl') && !ua.includes('wget')) {
     res.type('text/html').send(`<!DOCTYPE html>
 <html><head><title>Inventory MCP</title></head>
 <body style="font-family:monospace;max-width:600px;margin:40px auto;padding:0 20px">
 <h1>Inventory MCP Server</h1>
 <p>Install with:</p>
-<pre style="background:#f5f5f5;padding:12px;border-radius:6px">curl -fsSL https://mcp.whereiput.it | bash</pre>
+<pre style="background:#f5f5f5;padding:12px;border-radius:6px">curl -fsSL ${base} | bash</pre>
 <p>The installer supports Claude Code and Codex.</p>
 <p>Or with token:</p>
-<pre style="background:#f5f5f5;padding:12px;border-radius:6px">curl -fsSL https://mcp.whereiput.it | bash -s -- inv_YOUR_TOKEN</pre>
-<p><a href="https://whereiput.it/settings?tab=integrations">Get your API token</a></p>
+<pre style="background:#f5f5f5;padding:12px;border-radius:6px">curl -fsSL ${base} | bash -s -- inv_YOUR_TOKEN</pre>
+<p><a href="${base}/settings?tab=integrations">Get your API token</a></p>
 </body></html>`);
     return;
   }
-  res.type('text/plain').send(INSTALL_SCRIPT);
+  res.type('text/plain').send(
+    renderInstallScript({
+      mcpUrl: `${base}/mcp`,
+      tokenMintUrl: `${base}/settings?tab=integrations`,
+    })
+  );
 });
 
 // Extract the inv_ bearer from the Authorization header (inv_ only).
@@ -94,7 +115,7 @@ app.all('/mcp', async (req: express.Request, res: express.Response) => {
       }
     };
 
-    const client = new InventoryClient(API_URL, token);
+    const client = new InventoryClient(getApiUrl(), token);
     const me = await client.me();
     const server = createServer(client, me.data.scopes);
     await server.connect(transport);
@@ -127,6 +148,11 @@ const isMain =
   import.meta.url === `file://${process.argv[1]}`;
 
 if (isMain) {
+  // Fail fast at boot (D-03) if the operator forgot INVENTORY_API_URL, before
+  // we ever bind a port. The listen log keeps localhost — it is a local
+  // diagnostic, not an advertised URL (advertised URLs are host-derived).
+  getApiUrl();
+  const PORT = port();
   app.listen(PORT, () => {
     process.stderr.write(
       `[MCP] Inventory MCP server listening on http://localhost:${PORT}\n` +

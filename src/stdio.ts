@@ -3,8 +3,9 @@
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { InventoryClient } from './client.js';
 import { createServer } from './server.js';
+import { requireApiUrl } from './config.js';
 
-const API_URL = process.env.INVENTORY_API_URL || 'https://whereiput.it';
+const API_URL = requireApiUrl();
 const API_TOKEN = process.env.INVENTORY_API_TOKEN || '';
 
 if (!API_TOKEN) {
